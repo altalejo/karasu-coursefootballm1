@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz: El Estilo de Tabito Karasu</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #1a1a2e; color: #eaeaee; line-height: 1.6; padding: 20px; }
+        .container { max-width: 800px; margin: auto; background: #16213e; padding: 30px; border-radius: 15px; border: 1px solid #0f3460; box-shadow: 0 4px 15px rgba(0,0,0,0.5); }
+        h1 { text-align: center; color: #4ecca3; }
+        .question { margin-bottom: 25px; border-bottom: 1px solid #0f3460; padding-bottom: 15px; }
+        .options label { display: block; background: #0f3460; margin: 8px 0; padding: 12px; border-radius: 8px; cursor: pointer; transition: 0.3s; }
+        .options label:hover { background: #4ecca3; color: #1a1a2e; }
+        button { display: block; width: 100%; padding: 15px; background: #4ecca3; border: none; border-radius: 8px; color: #1a1a2e; font-weight: bold; font-size: 1.1rem; cursor: pointer; margin-top: 20px; }
+        #result { margin-top: 20px; text-align: center; font-size: 1.5rem; color: #4ecca3; font-weight: bold; }
+        .correct { color: #4ecca3; font-weight: bold; }
+        .incorrect { color: #e94560; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Análisis Táctico: Tabito Karasu</h1>
+        <div id="quiz"></div>
+        <button onclick="evaluateQuiz()">Finalizar Análisis</button>
+        <div id="result"></div>
+    </div>
+
+    <script>
+        const questions = [
+            { q: "¿Cuál es el apodo de Tabito Karasu en Blue Lock?", a: ["El Cuervo Negro", "El Asesino de Corazones", "El Analista Maestro", "El Radar Humano"], c: 1 },
+            { q: "¿En qué se basa principalmente el estilo de Karasu?", a: ["Velocidad explosiva", "Regate acrobático", "Retención de balón e inteligencia", "Potencia de tiro"], c: 2 },
+            { q: "¿Cuál es la función de la 'Mano de Referencia'?", a: ["Empujar al rival", "Sentir la posición del defensa sin mirarlo", "Pedir el balón al compañero", "Equilibrar el cuerpo para saltar"], c: 1 },
+            { q: "Para evitar que el rival te mueva al recibir, ¿cómo debe ser tu centro de gravedad?", a: ["Más alto que el del rival", "Igual al del rival", "Más bajo que el del rival", "No importa el centro de gravedad"], c: 2 },
+            { q: "En el drill 'El Círculo de Hierro', ¿qué partes del cuerpo se usan para proteger el balón?", a: ["Solo los pies", "Antebrazo y cadera", "Hombros y cabeza", "Pecho y espalda"], c: 1 },
+            { q: "¿Qué busca identificar Karasu en el equipo contrario?", a: ["Al jugador más fuerte", "Al portero", "Al eslabón más débil", "Al capitán"], c: 2 },
+            { q: "¿Qué técnica permite identificar quién te marca antes de recibir el balón?", a: ["Scanning (Escaneo)", "Dribbling", "Shooting", "Tackling"], c: 0 },
+            { q: "¿Cuántas veces se recomienda girar la cabeza antes de recibir según el Módulo 2?", a: ["Ninguna", "1 vez", "2 o 3 veces", "Constantemente sin parar"], c: 2 },
+            { q: "Al identificar perfiles, ¿qué lado del defensa se debe atacar siempre?", a: ["Su lado más fuerte", "El lado de su pie menos hábil", "Por el centro", "No se debe atacar"], c: 1 },
+            { q: "En el drill de los números, ¿cuándo debes decir el número en voz alta?", a: ["Después de anotar gol", "Antes de controlar el balón", "Mientras corres al espacio", "Cuando el defensa te toca"], c: 1 },
+            { q: "¿Cómo mantiene Karasu el balón durante la 'Retención Progresiva'?", a: ["Dando pases largos", "Pegado al pie hasta el error rival", "Lanzándolo al espacio", "Haciendo malabares"], c: 1 },
+            { q: "¿Qué parte del pie se usa para alejar el balón del alcance del defensa?", a: ["La punta", "El talón", "El exterior", "La planta únicamente"], c: 2 },
+            { q: "¿Cuál es el objetivo de frenar el juego (pausa)?", a: ["Descansar", "Atraer al rival para luego acelerar", "Esperar a que termine el tiempo", "Que el portero salga"], c: 1 },
+            { q: "En el drill de conducción en zigzag, ¿a qué distancia deben estar los conos?", a: ["A 2 metros", "A menos de 50 cm", "A 1 metro", "A 5 metros"], c: 1 },
+            { q: "¿Qué porcentaje de efectividad busca Karasu en sus pases de seguridad?", a: ["50%", "75%", "90%", "100%"], c: 2 },
+            { q: "Al llegar al área, ¿qué prioriza Karasu en la finalización?", a: ["Potencia bruta", "Precisión y colocación", "Chilenas", "Tiros de larga distancia"], c: 1 },
+            { q: "¿Cuál es la meta del drill 'Pase bajo presión'?", a: ["Marcar 10 goles", "Dar 5 pases seguidos", "Regatear a 2 defensas", "Mantener el balón 1 minuto"], c: 1 },
+            { q: "¿En qué zonas del tren superior debe enfocarse el entrenamiento físico?", a: ["Bíceps y cuello", "Hombros y espalda", "Pecho y antebrazo", "Solo las manos"], c: 1 },
+            { q: "¿Para qué es fundamental entrenar el core en este estilo?", a: ["Para saltar más alto", "Para correr más rápido", "Para mantener el equilibrio ante impactos", "Para verse mejor"], c: 2 },
+            { q: "¿Qué estilo se menciona como alternativa creativa al analítico?", a: ["Catenaccio", "Tiki-taka", "Joga Bonito", "Total Football"], c: 2 }
+        ];
+
+        function loadQuiz() {
+            const container = document.getElementById('quiz');
+            questions.forEach((item, index) => {
+                let html = `<div class="question"><p><strong>${index + 1}. ${item.q}</strong></p><div class="options">`;
+                item.a.forEach((opt, i) => {
+                    html += `<label><input type="radio" name="q${index}" value="${i}"> ${opt}</label>`;
+                });
+                html += `</div></div>`;
+                container.innerHTML += html;
+            });
+        }
+
+        function evaluateQuiz() {
+            let score = 0;
+            questions.forEach((item, index) => {
+                const selected = document.querySelector(`input[name="q${index}"]:checked`);
+                if (selected && parseInt(selected.value) === item.c) score++;
+            });
+            document.getElementById('result').innerHTML = `Resultado: ${score} / ${questions.length}`;
+            window.scrollTo(0, document.body.scrollHeight);
+        }
+        loadQuiz();
+    </script>
+</body>
+</html>
